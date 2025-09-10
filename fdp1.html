@@ -1,0 +1,929 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Placement Interaction System — Single-File (Frontend-Only)</title>
+  <style>
+    :root{
+      --bg:#0f172a; --panel:#111827; --muted:#1f2937; --text:#e5e7eb; --soft:#9ca3af; --accent:#22c55e; --warn:#f59e0b; --bad:#ef4444; --good:#10b981;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:linear-gradient(180deg,#0b1222,#0f172a);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Inter,Arial;color:var(--text)}
+    .container{max-width:1200px;margin:24px auto;padding:0 16px}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:42px;height:42px;border-radius:12px;background:conic-gradient(from 210deg at 50% 50%,#22c55e,#10b981,#06b6d4,#60a5fa,#a78bfa);box-shadow:0 10px 30px #0006}
+    h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px}
+    .pill{background:#00000033;padding:6px 10px;border:1px solid #ffffff14;border-radius:999px;color:var(--soft)}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    select, input, button, textarea{background:#0b1222;color:var(--text);border:1px solid #26324a;border-radius:10px;padding:10px 12px;font:inherit}
+    input[type="date"]{color-scheme:dark}
+    button{cursor:pointer;border-color:#334155}
+    button.primary{background:linear-gradient(90deg,#16a34a,#22c55e);border:none;color:#04260f;font-weight:700}
+    button.ghost{background:#0b1222}
+    button.warn{background:linear-gradient(90deg,#ef4444,#f59e0b);border:none;color:#1b0b02;font-weight:700}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    .grid{display:grid;gap:14px}
+    .grid.cols-4{grid-template-columns:repeat(4,1fr)}
+    .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+    .grid.cols-2{grid-template-columns:repeat(2,1fr)}
+    @media (max-width:1000px){.grid.cols-4{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:640px){.grid.cols-4,.grid.cols-3,.grid.cols-2{grid-template-columns:1fr}}
+    .card{background:linear-gradient(180deg,#0f172a,#0a1020);border:1px solid #1f2a44;border-radius:18px;padding:16px;box-shadow:0 10px 30px #0005}
+    .card h3{margin:0 0 8px;font-size:16px}
+    .card p{margin:6px 0;color:#cbd5e1}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+    .tab{padding:10px 14px;border:1px solid #243042;border-radius:999px;color:#cbd5e1;cursor:pointer;background:#0b1222}
+    .tab.active{background:#162238;border-color:#2e3b55}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid #202a3e;text-align:left;vertical-align:top}
+    th{color:#93c5fd}
+    tr:hover td{background:#0c1426}
+    .badge{padding:4px 8px;border-radius:999px;font-weight:600;font-size:12px;display:inline-block}
+    .b-applied{background:#1e293b;color:#93c5fd;border:1px solid #334155}
+    .b-shortlisted{background:#152a21;color:#86efac;border:1px solid #245a3c}
+    .b-rejected{background:#2a1414;color:#fecaca;border:1px solid #7f1d1d}
+    .b-hired{background:#182a14;color:#bbf7d0;border:1px solid #14532d}
+    .muted{color:var(--soft)}
+    .right{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .row > *{flex:1 1 220px}
+    .hint{font-size:12px;color:#9ca3af}
+    .spacer{height:8px}
+    .footer{margin:28px 0 8px;color:#94a3b8;font-size:12px;display:flex;gap:12px;align-items:center}
+    .link{color:#93c5fd;cursor:pointer}
+    .kpi{display:flex;gap:10px;align-items:center}
+    .kpi .value{font-size:22px;font-weight:800}
+    .kpi .label{color:#a1a1aa;font-size:12px}
+    .divider{height:1px;background:#1f2a44;margin:12px 0}
+    .chips{display:flex;flex-wrap:wrap;gap:6px}
+    .chip{border:1px solid #334155;padding:4px 8px;border-radius:999px;font-size:12px;color:#cbd5e1}
+    .toolbar-lite{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .note{font-size:12px;color:#a3a3a3}
+    .empty{padding:20px;text-align:center;color:#94a3b8}
+    .nowrap{white-space:nowrap}
+    .monosmall{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas; font-size:12px; opacity:.9}
+    .tag{font-size:11px;border:1px dashed #3a3a55;border-radius:8px;padding:2px 6px;margin-left:6px;opacity:.85}
+    .btn-small{padding:6px 8px;border-radius:8px;font-size:12px}
+    .danger{color:#fecaca}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Placement Interaction System</h1>
+          <div class="pill">Single-file demo • localStorage</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <label class="hint" for="roleSelect">Role</label>
+        <select id="roleSelect" title="Role">
+          <option>Student</option>
+          <option>Employer</option>
+          <option>Placement Officer</option>
+          <option>Admin</option>
+        </select>
+        <select id="studentPicker" title="Impersonate Student"></select>
+        <button class="ghost" id="resetBtn" title="Reset demo data">Reset Data</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs"></nav>
+
+    <!-- Dashboard -->
+    <section class="card" id="view-dashboard" hidden>
+      <h3>Dashboard</h3>
+      <div class="grid cols-4" id="kpis"></div>
+      <div class="divider"></div>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Upcoming Deadlines</h3>
+          <div id="deadlinesList"></div>
+        </div>
+        <div class="card">
+          <h3>Recent Activity</h3>
+          <div id="activityList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Jobs (browse/apply / manage) -->
+    <section class="card" id="view-jobs" hidden>
+      <div class="row" style="align-items:center">
+        <h3 style="flex:1">Jobs</h3>
+        <div class="toolbar-lite" id="jobFilters">
+          <input id="jobSearch" placeholder="Search role/company/skills…" />
+          <select id="filterCompany"><option value="">All Companies</option></select>
+          <select id="filterLocation"><option value="">All Locations</option></select>
+          <select id="filterType"><option value="">All Types</option><option>Full-time</option><option>Internship</option><option>Contract</option></select>
+          <label class="hint"><input type="checkbox" id="onlyEligible" /> Eligible only</label>
+          <label class="hint"><input type="checkbox" id="onlyOpen" checked /> Open only</label>
+        </div>
+        <div class="right" id="jobActions"></div>
+      </div>
+      <div class="spacer"></div>
+      <div id="jobsTableWrap"></div>
+      <div class="right"><div class="hint" id="jobsPager"></div></div>
+    </section>
+
+    <!-- Applications (student + employer review) -->
+    <section class="card" id="view-applications" hidden>
+      <div class="row" style="align-items:center">
+        <h3 style="flex:1">Applications</h3>
+        <div class="toolbar-lite">
+          <select id="appFilterStatus">
+            <option value="">All Status</option>
+            <option>Applied</option><option>Shortlisted</option><option>Rejected</option><option>Hired</option>
+          </select>
+          <input id="appSearch" placeholder="Search by student/job/company…" />
+        </div>
+      </div>
+      <div id="appsTableWrap"></div>
+    </section>
+
+    <!-- Reports (placement officer) -->
+    <section class="card" id="view-reports" hidden>
+      <h3>Reports</h3>
+      <div class="grid cols-4" id="reportKpis"></div>
+      <div class="divider"></div>
+      <div id="reportTables"></div>
+      <div class="right" style="margin-top:12px;gap:8px">
+        <input id="importFile" type="file" accept="application/json" hidden />
+        <button id="importBtn" class="ghost">Import JSON</button>
+        <button id="exportBtn" class="primary">Export JSON</button>
+      </div>
+    </section>
+
+    <!-- Admin -->
+    <section class="card" id="view-admin" hidden>
+      <h3>Admin • Manage Data</h3>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Add Student</h3>
+          <div class="row">
+            <input id="stuName" placeholder="Full name" />
+            <input id="stuEmail" placeholder="Email" />
+          </div>
+          <div class="row">
+            <input id="stuPhone" placeholder="Phone" />
+            <input id="stuBranch" placeholder="Branch (e.g., CSE)" />
+          </div>
+          <div class="row">
+            <input id="stuCgpa" type="number" min="0" max="10" step="0.01" placeholder="CGPA" />
+            <input id="stuBacklogs" type="number" min="0" step="1" placeholder="Backlogs" />
+          </div>
+          <div class="row">
+            <input id="stuBatch" type="number" min="2000" max="2099" placeholder="Batch Year" />
+            <input id="stuResume" placeholder="Resume URL (optional)" />
+          </div>
+          <textarea id="stuSkills" rows="2" placeholder="Skills (comma-separated)"></textarea>
+          <div class="right"><button id="addStudentBtn" class="primary">Add Student</button></div>
+        </div>
+
+        <div class="card">
+          <h3>Add Company</h3>
+          <div class="row">
+            <input id="cmpName" placeholder="Company Name" />
+            <input id="cmpWebsite" placeholder="Website" />
+          </div>
+          <div class="row">
+            <input id="cmpLocation" placeholder="HQ Location" />
+            <input id="cmpHr" placeholder="HR Contact Email" />
+          </div>
+          <textarea id="cmpNote" rows="2" placeholder="Notes / Sectors"></textarea>
+          <div class="right"><button id="addCompanyBtn" class="primary">Add Company</button></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Students</h3>
+          <div id="studentsTableWrap"></div>
+        </div>
+        <div class="card">
+          <h3>Companies</h3>
+          <div id="companiesTableWrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      <span class="hint">Tip: Switch roles to see different capabilities. Data stays in your browser.</span>
+      <span class="link" id="aboutLink">About</span>
+    </div>
+  </div>
+
+  <!-- About -->
+  <dialog id="aboutDialog" style="max-width:720px;border:none;border-radius:16px;padding:0;">
+    <div class="card" style="margin:0;background:#0b1222;border-radius:16px">
+      <h3>About</h3>
+      <p>This is a single-file, frontend-only demo of a Placement Portal with roles: <strong>Student</strong>, <strong>Employer</strong>, <strong>Placement Officer</strong>, and <strong>Admin</strong>. It includes extended data models (students, companies, jobs, applications), eligibility checks, filtering, pagination, import/export (JSON), and localStorage persistence.</p>
+      <div class="right"><button onclick="aboutDialog.close()" class="primary">Close</button></div>
+    </div>
+  </dialog>
+
+  <!-- Job Dialog -->
+  <dialog id="jobDialog" style="max-width:780px;border:none;border-radius:16px;padding:0;">
+    <form method="dialog" class="card" style="margin:0;background:#0b1222;border-radius:16px">
+      <h3 id="jobDialogTitle">Post Job</h3>
+      <div class="row">
+        <input id="jobTitle" placeholder="Role (e.g., Software Engineer)" required />
+        <input id="jobCompany" placeholder="Company (e.g., Innotech)" required />
+      </div>
+      <div class="row">
+        <input id="jobLocation" placeholder="Location (e.g., Bengaluru)" />
+        <select id="jobType">
+          <option>Full-time</option><option>Internship</option><option>Contract</option>
+        </select>
+      </div>
+      <div class="row">
+        <input id="jobSalary" placeholder="Salary / Stipend (e.g., 12 LPA / ₹25k)" />
+        <input id="jobCgpa" type="number" min="0" max="10" step="0.01" placeholder="Min CGPA" />
+      </div>
+      <div class="row">
+        <input id="jobMaxBacklogs" type="number" min="0" step="1" placeholder="Max Backlogs" />
+        <input id="jobLastDate" type="date" />
+      </div>
+      <div class="row">
+        <input id="jobBranches" placeholder="Allowed Branches (e.g., CSE,ECE,IT)" />
+        <input id="jobSkills" placeholder="Skills (comma-separated)" />
+      </div>
+      <textarea id="jobDesc" rows="4" placeholder="Description / Requirements"></textarea>
+      <div class="right">
+        <button class="ghost" value="cancel">Cancel</button>
+        <button class="primary" id="saveJobBtn" value="default">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Application Preview -->
+  <dialog id="appDialog" style="max-width:760px;border:none;border-radius:16px;padding:0;">
+    <div class="card" style="margin:0;background:#0b1222;border-radius:16px">
+      <h3>Application</h3>
+      <div id="appDialogBody"></div>
+      <div class="right"><button class="primary" onclick="appDialog.close()">Close</button></div>
+    </div>
+  </dialog>
+
+  <script>
+  // ----------------------------
+  // Helpers
+  // ----------------------------
+  const $ = (sel, el=document) => el.querySelector(sel);
+  const $$ = (sel, el=document) => [...el.querySelectorAll(sel)];
+  const todayISO = () => new Date().toISOString().slice(0,10);
+  const uid = () => Math.random().toString(36).slice(2,10);
+
+  // ----------------------------
+  // Seed data (extended)
+  // ----------------------------
+  const initialData = () => ({
+    meta:{version:2, generated: new Date().toISOString()},
+    seq:{job:24, app:28, stu:14, cmp:10},
+    roles:['Student','Employer','Placement Officer','Admin'],
+    students:[
+      {id:1,name:'Aarav Sharma',email:'aarav@univ.edu',phone:'+91-90001 12345',branch:'CSE',cgpa:8.6,backlogs:0,batch:2026,resume:'https://example.com/res/aarav.pdf',skills:['JavaScript','React','Node','SQL']},
+      {id:2,name:'Kavya Nair',email:'kavya@univ.edu',phone:'+91-90002 22345',branch:'ECE',cgpa:9.1,backlogs:0,batch:2026,resume:'',skills:['Python','Pandas','Signal Proc']},
+      {id:3,name:'Ishaan Verma',email:'ishaan@univ.edu',phone:'+91-90003 32345',branch:'IT',cgpa:7.4,backlogs:1,batch:2025,resume:'https://example.com/res/ishaan.pdf',skills:['C++','DSA','Flask']},
+      {id:4,name:'Sara Khan',email:'sara@univ.edu',phone:'+91-90004 42345',branch:'CSE',cgpa:8.9,backlogs:0,batch:2025,resume:'',skills:['Java','Spring','MySQL']},
+      {id:5,name:'Rohit Mehta',email:'rohit@univ.edu',phone:'+91-90005 52345',branch:'ME',cgpa:7.8,backlogs:0,batch:2026,resume:'',skills:['CAD','MATLAB']},
+      {id:6,name:'Ananya Gupta',email:'ananya@univ.edu',phone:'+91-90006 62345',branch:'CSE',cgpa:9.3,backlogs:0,batch:2026,resume:'',skills:['ML','Python','NLP']},
+      {id:7,name:'Vikram Singh',email:'vikram@univ.edu',phone:'+91-90007 72345',branch:'EEE',cgpa:7.2,backlogs:2,batch:2025,resume:'',skills:['PowerSys','C']},
+      {id:8,name:'Neha Patel',email:'neha@univ.edu',phone:'+91-90008 82345',branch:'IT',cgpa:8.1,backlogs:0,batch:2026,resume:'',skills:['HTML','CSS','JS']},
+      {id:9,name:'Aditi Rao',email:'aditi@univ.edu',phone:'+91-90009 92345',branch:'CIVIL',cgpa:8.0,backlogs:0,batch:2025,resume:'',skills:['AutoCAD','Project Mgmt']},
+      {id:10,name:'Manoj Pillai',email:'manoj@univ.edu',phone:'+91-90010 02345',branch:'CSE',cgpa:6.9,backlogs:3,batch:2026,resume:'',skills:['PHP','MySQL']},
+      {id:11,name:'Priya Iyer',email:'priya@univ.edu',phone:'+91-90011 12346',branch:'ECE',cgpa:8.7,backlogs:0,batch:2025,resume:'',skills:['Verilog','Embedded C']},
+      {id:12,name:'Ravi Kumar',email:'ravi@univ.edu',phone:'+91-90012 22346',branch:'CSE',cgpa:9.5,backlogs:0,batch:2026,resume:'',skills:['Go','Kubernetes']},
+      {id:13,name:'Meera Das',email:'meera@univ.edu',phone:'+91-90013 32346',branch:'IT',cgpa:8.4,backlogs:0,batch:2025,resume:'',skills:['Data viz','SQL']},
+      {id:14,name:'Harsh Vardhan',email:'harsh@univ.edu',phone:'+91-90014 42346',branch:'CSE',cgpa:7.6,backlogs:1,batch:2025,resume:'',skills:['Android','Kotlin']}
+    ],
+    companies:[
+      {id:1,name:'GreenLoop',website:'https://greenloop.example',hq:'Bengaluru',hr:'hr@greenloop.example',notes:'SaaS, Cloud'},
+      {id:2,name:'Quantio',website:'https://quantio.example',hq:'Hyderabad',hr:'talent@quantio.example',notes:'Analytics'},
+      {id:3,name:'NeuroBits',website:'https://neurobits.example',hq:'Pune',hr:'careers@neurobits.example',notes:'IoT/Embedded'},
+      {id:4,name:'ApexSoft',website:'https://apexsoft.example',hq:'Noida',hr:'jobs@apexsoft.example',notes:'Services'},
+      {id:5,name:'BlueCart',website:'https://bluecart.example',hq:'Remote',hr:'hiring@bluecart.example',notes:'E-commerce'},
+      {id:6,name:'FinPulse',website:'https://finpulse.example',hq:'Mumbai',hr:'people@finpulse.example',notes:'FinTech'},
+      {id:7,name:'DataNest',website:'https://datanest.example',hq:'Chennai',hr:'hr@datanest.example',notes:'Data Platform'},
+      {id:8,name:'SkyNetics',website:'https://skynetics.example',hq:'Bengaluru',hr:'hr@skynetics.example',notes:'Aero/ML'},
+      {id:9,name:'Wellio Health',website:'https://wellio.example',hq:'Pune',hr:'hire@wellio.example',notes:'HealthTech'},
+      {id:10,name:'ByteSmith',website:'https://bytesmith.example',hq:'Gurugram',hr:'careers@bytesmith.example',notes:'Product'}
+    ],
+    jobs:[
+      {id:1,title:'Software Engineer',company:'GreenLoop',location:'Bengaluru',type:'Full-time',salary:'12–18 LPA',minCgpa:7.5,maxBacklogs:1,lastDate:plusDays(20),branches:['CSE','IT'],skills:['JS','TS','React','Node'],description:'Build and ship web apps. JS/TS preferred.',postedBy:'In-house HR'},
+      {id:2,title:'Data Analyst Intern',company:'Quantio',location:'Hyderabad',type:'Internship',salary:'₹25k / mo',minCgpa:7.0,maxBacklogs:2,lastDate:plusDays(12),branches:['CSE','IT','ECE'],skills:['SQL','Python','Stats'],description:'SQL, Python, basic statistics.',postedBy:'In-house HR'},
+      {id:3,title:'Embedded Engineer',company:'NeuroBits',location:'Pune',type:'Full-time',salary:'8–12 LPA',minCgpa:8.0,maxBacklogs:0,lastDate:plusDays(30),branches:['ECE','EEE'],skills:['C','C++','RTOS'],description:'C/C++, RTOS, IoT boards.',postedBy:'NeuroBits HR'},
+      {id:4,title:'Java Developer',company:'ApexSoft',location:'Noida',type:'Full-time',salary:'10–14 LPA',minCgpa:7.0,maxBacklogs:2,lastDate:plusDays(18),branches:['CSE','IT'],skills:['Java','Spring','MySQL'],description:'Enterprise apps using Spring Boot.',postedBy:'Employer'},
+      {id:5,title:'Frontend Engineer',company:'BlueCart',location:'Remote',type:'Full-time',salary:'11–16 LPA',minCgpa:7.8,maxBacklogs:1,lastDate:plusDays(7),branches:['CSE','IT'],skills:['HTML','CSS','React'],description:'E-commerce storefronts and dashboards.',postedBy:'Employer'},
+      {id:6,title:'ML Engineer Intern',company:'FinPulse',location:'Mumbai',type:'Internship',salary:'₹30k / mo',minCgpa:8.5,maxBacklogs:0,lastDate:plusDays(25),branches:['CSE','IT','ECE'],skills:['Python','ML','NLP'],description:'Risk models & NLP.',postedBy:'Employer'},
+      {id:7,title:'DevOps Engineer',company:'DataNest',location:'Chennai',type:'Full-time',salary:'14–20 LPA',minCgpa:7.5,maxBacklogs:1,lastDate:plusDays(15),branches:['CSE','IT'],skills:['Linux','Docker','K8s'],description:'Platform automation.',postedBy:'Employer'},
+      {id:8,title:'Android Developer',company:'ByteSmith',location:'Gurugram',type:'Full-time',salary:'9–13 LPA',minCgpa:7.2,maxBacklogs:2,lastDate:plusDays(14),branches:['CSE','IT'],skills:['Android','Kotlin'],description:'Mobile apps.',postedBy:'Employer'},
+      {id:9,title:'Data Viz Analyst',company:'DataNest',location:'Chennai',type:'Full-time',salary:'8–10 LPA',minCgpa:7.0,maxBacklogs:2,lastDate:plusDays(-2),branches:['CSE','IT'],skills:['BI','SQL','Dashboards'],description:'Build dashboards.',postedBy:'Employer'},
+      {id:10,title:'SDE Intern',company:'SkyNetics',location:'Bengaluru',type:'Internship',salary:'₹28k / mo',minCgpa:8.2,maxBacklogs:1,lastDate:plusDays(9),branches:['CSE','IT','ECE'],skills:['C++','DSA'],description:'Aerospace ML tooling.',postedBy:'Employer'},
+      {id:11,title:'Backend Engineer',company:'GreenLoop',location:'Bengaluru',type:'Full-time',salary:'13–19 LPA',minCgpa:7.5,maxBacklogs:1,lastDate:plusDays(35),branches:['CSE','IT'],skills:['Node','Postgres','REST'],description:'APIs & services.',postedBy:'Employer'},
+      {id:12,title:'QA Engineer',company:'ApexSoft',location:'Noida',type:'Full-time',salary:'7–9 LPA',minCgpa:6.8,maxBacklogs:3,lastDate:plusDays(6),branches:['CSE','IT'],skills:['Testing','Selenium'],description:'Automation tests.',postedBy:'Employer'},
+      {id:13,title:'Go Developer',company:'GreenLoop',location:'Remote',type:'Full-time',salary:'15–22 LPA',minCgpa:8.0,maxBacklogs:1,lastDate:plusDays(28),branches:['CSE','IT'],skills:['Go','Microservices'],description:'Scalable services.',postedBy:'Employer'},
+      {id:14,title:'Product Analyst',company:'FinPulse',location:'Mumbai',type:'Full-time',salary:'10–12 LPA',minCgpa:7.4,maxBacklogs:1,lastDate:plusDays(11),branches:['CSE','IT','ECE'],skills:['SQL','A/B'],description:'Experimentation.',postedBy:'Employer'},
+      {id:15,title:'Cybersecurity Intern',company:'Wellio Health',location:'Pune',type:'Internship',salary:'₹22k / mo',minCgpa:7.6,maxBacklogs:2,lastDate:plusDays(4),branches:['CSE','IT'],skills:['SecOps','SIEM'],description:'Security monitoring.',postedBy:'Employer'},
+      {id:16,title:'Full-stack Engineer',company:'BlueCart',location:'Remote',type:'Full-time',salary:'12–18 LPA',minCgpa:7.9,maxBacklogs:1,lastDate:plusDays(16),branches:['CSE','IT'],skills:['React','Node','SQL'],description:'Cart & checkout.',postedBy:'Employer'},
+      {id:17,title:'Site Reliability Eng',company:'DataNest',location:'Chennai',type:'Full-time',salary:'18–24 LPA',minCgpa:8.0,maxBacklogs:0,lastDate:plusDays(40),branches:['CSE','IT'],skills:['SRE','Observability'],description:'Reliability & infra.',postedBy:'Employer'},
+      {id:18,title:'Hardware Design Eng',company:'NeuroBits',location:'Pune',type:'Full-time',salary:'9–14 LPA',minCgpa:8.2,maxBacklogs:0,lastDate:plusDays(21),branches:['ECE','EEE'],skills:['Verilog','FPGA'],description:'Board design.',postedBy:'Employer'},
+      {id:19,title:'Data Engineer',company:'FinPulse',location:'Mumbai',type:'Full-time',salary:'14–18 LPA',minCgpa:8.0,maxBacklogs:1,lastDate:plusDays(27),branches:['CSE','IT'],skills:['ETL','Spark'],description:'Pipelines.',postedBy:'Employer'},
+      {id:20,title:'UX Designer',company:'BlueCart',location:'Remote',type:'Full-time',salary:'8–12 LPA',minCgpa:7.0,maxBacklogs:2,lastDate:plusDays(19),branches:['CSE','IT'],skills:['Figma','UXR'],description:'Design flows.',postedBy:'Employer'},
+      {id:21,title:'Power Systems Intern',company:'SkyNetics',location:'Bengaluru',type:'Internship',salary:'₹20k / mo',minCgpa:7.0,maxBacklogs:2,lastDate:plusDays(8),branches:['EEE','ECE'],skills:['Power','Simulink'],description:'Power sims.',postedBy:'Employer'},
+      {id:22,title:'Civil Project Trainee',company:'Wellio Health',location:'Pune',type:'Internship',salary:'₹18k / mo',minCgpa:7.0,maxBacklogs:2,lastDate:plusDays(5),branches:['CIVIL'],skills:['AutoCAD','PM'],description:'Facility buildout.',postedBy:'Employer'},
+      {id:23,title:'PHP Developer',company:'ByteSmith',location:'Gurugram',type:'Full-time',salary:'7–10 LPA',minCgpa:6.5,maxBacklogs:3,lastDate:plusDays(10),branches:['CSE','IT'],skills:['PHP','Laravel','MySQL'],description:'Legacy modernize.',postedBy:'Employer'},
+      {id:24,title:'Cloud Engineer',company:'GreenLoop',location:'Bengaluru',type:'Full-time',salary:'16–23 LPA',minCgpa:8.0,maxBacklogs:1,lastDate:plusDays(45),branches:['CSE','IT'],skills:['AWS','Terraform'],description:'Cloud platform.',postedBy:'Employer'}
+    ],
+    applications: seedApplications()
+    // application = {id, jobId, studentId, status, appliedOn, resumeUrl, coverLetter}
+  });
+
+  function plusDays(n){
+    const d = new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10);
+  }
+
+  function seedApplications(){
+    const pairs = [
+      [1,1,'Applied'],[2,1,'Shortlisted'],[3,2,'Applied'],[4,4,'Rejected'],
+      [6,6,'Applied'],[6,10,'Shortlisted'],[12,17,'Applied'],[2,10,'Applied'],
+      [8,5,'Applied'],[11,3,'Applied'],[1,11,'Hired'],[14,8,'Applied'],
+      [5,21,'Applied'],[9,22,'Applied'],[13,9,'Rejected'],[3,23,'Applied'],
+      [4,11,'Applied'],[2,5,'Applied'],[7,7,'Applied'],[12,24,'Applied'],
+      [10,23,'Applied'],[8,16,'Applied'],[6,14,'Shortlisted'],[11,12,'Applied'],
+      [5,12,'Rejected'],[1,13,'Applied'],[3,18,'Applied'],[9,15,'Applied']
+    ];
+    return pairs.map((p,i)=>({id:i+1, studentId:p[0], jobId:p[1], status:p[2], appliedOn: plusDays(-Math.floor(Math.random()*30)), resumeUrl:'', coverLetter:''}));
+  }
+
+  // ----------------------------
+  // Storage
+  // ----------------------------
+  const storeKey = 'placementPortalData.v2';
+  const load = () => JSON.parse(localStorage.getItem(storeKey) || 'null') || initialData();
+  const save = () => localStorage.setItem(storeKey, JSON.stringify(db));
+  let db = load();
+
+  // ----------------------------
+  // Formatters & eligibility
+  // ----------------------------
+  const fmt = {
+    statusBadge(s){
+      const cls = {Applied:'b-applied', Shortlisted:'b-shortlisted', Rejected:'b-rejected', Hired:'b-hired'}[s]||'b-applied';
+      return `<span class="badge ${cls}">${s}</span>`;
+    },
+    skills(arr){ return `<div class="chips">${(arr||[]).map(x=>`<span class="chip">${x}</span>`).join('')}</div>`; },
+    branches(arr){ return `<span class="monosmall">${(arr||[]).join(', ')||'All'}</span>`; },
+    date(d){ return d? new Date(d).toLocaleDateString() : '—'; }
+  };
+
+  function eligible(student, job){
+    if(!student) return false;
+    const cg = student.cgpa >= (job.minCgpa||0);
+    const bl = (student.backlogs||0) <= (job.maxBacklogs??99);
+    const br = !job.branches || job.branches.length===0 || job.branches.includes(student.branch);
+    const deadlineOk = !job.lastDate || job.lastDate >= todayISO();
+    return cg && bl && br && deadlineOk;
+  }
+
+  // ----------------------------
+  // Role & tabs
+  // ----------------------------
+  const roleSelect = $('#roleSelect');
+  const studentPicker = $('#studentPicker');
+  const tabs = $('#tabs');
+
+  function currentStudent(){
+    const id = Number(studentPicker.value)||db.students[0]?.id;
+    return db.students.find(s=>s.id===id);
+  }
+
+  function setTabsForRole(){
+    const role = roleSelect.value;
+    const roleTabs = {
+      'Student':[ ['dashboard','Dashboard'], ['jobs','Jobs'], ['applications','My Applications'] ],
+      'Employer':[ ['dashboard','Dashboard'], ['jobs','Manage Jobs'], ['applications','Applications'] ],
+      'Placement Officer':[ ['dashboard','Dashboard'], ['reports','Reports'] ],
+      'Admin':[ ['dashboard','Dashboard'], ['admin','Admin'], ['jobs','Jobs'], ['reports','Reports'] ]
+    }[role];
+
+    tabs.innerHTML = roleTabs.map(([k,label],i)=>`<button class="tab ${i?"":"active"}" data-view="${k}">${label}</button>`).join('');
+    $$('section[id^="view-"]').forEach(s=>s.hidden=true);
+    $(`#view-${roleTabs[0][0]}`).hidden=false;
+    renderAll();
+  }
+
+  tabs.addEventListener('click', e=>{
+    if(!e.target.classList.contains('tab')) return;
+    $$('.tab',tabs).forEach(t=>t.classList.remove('active'));
+    e.target.classList.add('active');
+    $$('section[id^="view-"]').forEach(s=>s.hidden=true);
+    $(`#view-${e.target.dataset.view}`).hidden=false;
+    renderAll();
+  });
+
+  // ----------------------------
+  // Rendering
+  // ----------------------------
+  function renderKPIs(){
+    const apps = db.applications;
+    const hired = apps.filter(a=>a.status==='Hired').length;
+    const shortlisted = apps.filter(a=>a.status==='Shortlisted').length;
+    const rejected = apps.filter(a=>a.status==='Rejected').length;
+    const totalJobs = db.jobs.length;
+    const openJobs = db.jobs.filter(j=>j.lastDate>=todayISO()).length;
+    const students = db.students.length;
+    const companies = db.companies.length;
+    const widgets = [
+      {label:'Students', value: students},
+      {label:'Companies', value: companies},
+      {label:'Open Jobs', value: openJobs, tag:`/ ${totalJobs}`},
+      {label:'Applications', value: apps.length},
+      {label:'Shortlisted', value: shortlisted},
+      {label:'Hired', value: hired},
+      {label:'Rejected', value: rejected},
+      {label:'Placement % (simulated)', value: Math.round(100*hired/Math.max(1,students))+'%'}
+    ];
+    $('#kpis').innerHTML = widgets.map(w=>`
+      <div class="card">
+        <div class="kpi"><div class="value">${w.value}</div><div class="label">${w.label}${w.tag?` <span class="tag">${w.tag}</span>`:''}</div></div>
+      </div>`).join('');
+  }
+
+  function renderDashboardLists(){
+    const st = currentStudent();
+    const upcoming = db.jobs
+      .filter(j=>j.lastDate && j.lastDate>=todayISO())
+      .sort((a,b)=>a.lastDate.localeCompare(b.lastDate))
+      .slice(0,8);
+    $('#deadlinesList').innerHTML = upcoming.map(j=>`
+      <div style="padding:8px 0;border-bottom:1px solid #202a3e">
+        <div><strong>${j.title}</strong> <span class="hint">@ ${j.company}</span></div>
+        <div class="hint">Deadline: ${fmt.date(j.lastDate)} • ${j.location} • ${j.type}${eligible(st,j)?' • ✅ Eligible':''}</div>
+      </div>`).join('') || `<div class="empty">No upcoming deadlines.</div>`;
+
+    const recent = db.applications
+      .slice(-8).reverse()
+      .map(a=>{
+        const s = db.students.find(x=>x.id===a.studentId);
+        const j = db.jobs.find(x=>x.id===a.jobId);
+        return `<div style="padding:8px 0;border-bottom:1px solid #202a3e">
+          <div><strong>${s?.name||'—'}</strong> applied to <strong>${j?.title||'—'}</strong> <span class="hint">@ ${j?.company||'—'}</span></div>
+          <div class="hint">${fmt.date(a.appliedOn)} • ${fmt.statusBadge(a.status)}</div>
+        </div>`
+      }).join('');
+    $('#activityList').innerHTML = recent || `<div class="empty">No recent activity.</div>`;
+  }
+
+  // Jobs view helpers (filters + pagination)
+  let jobsPage = 1;
+  const PAGE_SIZE = 8;
+
+  function renderJobs(){
+    const role = roleSelect.value;
+    const st = currentStudent();
+    const isStudent = role==='Student';
+
+    // Actions for Employer/Admin
+    const jobActions = $('#jobActions');
+    jobActions.innerHTML = '';
+    if(role==='Employer' || role==='Admin'){
+      const btn = document.createElement('button');
+      btn.textContent = 'Post Job';
+      btn.className = 'primary';
+      btn.onclick = ()=>openJobDialog();
+      jobActions.append(btn);
+    }
+
+    // Populate filter dropdowns
+    const companies = [...new Set(db.jobs.map(j=>j.company))].sort();
+    $('#filterCompany').innerHTML = `<option value="">All Companies</option>` + companies.map(c=>`<option>${c}</option>`).join('');
+    const locations = [...new Set(db.jobs.map(j=>j.location))].sort();
+    $('#filterLocation').innerHTML = `<option value="">All Locations</option>` + locations.map(c=>`<option>${c}</option>`).join('');
+
+    // Build filtered list
+    const q = $('#jobSearch').value.trim().toLowerCase();
+    const selCompany = $('#filterCompany').value;
+    const selLocation = $('#filterLocation').value;
+    const selType = $('#filterType').value;
+    const onlyEligible = $('#onlyEligible').checked;
+    const onlyOpen = $('#onlyOpen').checked;
+
+    let list = db.jobs.filter(j=>{
+      const txt = (j.title+' '+j.company+' '+j.location+' '+(j.skills||[]).join(' ')).toLowerCase();
+      if(q && !txt.includes(q)) return false;
+      if(selCompany && j.company!==selCompany) return false;
+      if(selLocation && j.location!==selLocation) return false;
+      if(selType && j.type!==selType) return false;
+      if(onlyOpen && j.lastDate < todayISO()) return false;
+      if(onlyEligible && !eligible(st,j)) return false;
+      return true;
+    });
+
+    // Sort by deadline then title
+    list.sort((a,b)=> (a.lastDate||'9999').localeCompare(b.lastDate||'9999') || a.title.localeCompare(b.title));
+
+    const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    jobsPage = Math.min(jobsPage, totalPages);
+    const start = (jobsPage-1)*PAGE_SIZE;
+    const pageList = list.slice(start, start+PAGE_SIZE);
+
+    // Header
+    const head = `
+      <table><thead><tr>
+        <th>Role</th><th>Company</th><th>Location</th><th>Type</th><th>Min CGPA</th><th>Deadline</th><th>Skills</th><th style="width:1%"></th>
+      </tr></thead><tbody id="jobsRows"></tbody></table>`;
+    $('#jobsTableWrap').innerHTML = head;
+
+    // Rows
+    const rows = pageList.map(j=>{
+      const isEligible = eligible(st,j);
+      const applied = db.applications.some(a=>a.jobId===j.id && a.studentId===st?.id);
+      const cta = isStudent
+        ? `<button class="btn-small" ${isEligible && !applied? '' : 'disabled'} onclick="applyToJob(${j.id})">${applied?'Applied':'Apply'}</button>`
+        : `<button class="ghost btn-small" onclick="viewApplicants(${j.id})">View Apps</button>`;
+      return `<tr>
+        <td><strong>${j.title}</strong><div class="note">${(j.description||'').slice(0,90)}${(j.description||'').length>90?'…':''}</div></td>
+        <td>${j.company}</td>
+        <td>${j.location||'-'}</td>
+        <td>${j.type||'-'}</td>
+        <td>${j.minCgpa??'-'} <div class="note">Max BL: ${j.maxBacklogs??'—'} ${j.branches?`• ${fmt.branches(j.branches)}`:''}</div></td>
+        <td class="nowrap">${j.lastDate?fmt.date(j.lastDate):'—'} ${j.lastDate<todayISO()?'<span class="tag danger">Closed</span>':''}</td>
+        <td>${fmt.skills(j.skills||[])}</td>
+        <td class="right">${isEligible?'<span class="tag">Eligible</span>':''} ${cta}</td>
+      </tr>`
+    }).join('');
+    $('#jobsRows').innerHTML = rows || `<tr><td colspan="8" class="empty">No matching jobs.</td></tr>`;
+
+    // Pager
+    $('#jobsPager').innerHTML = `
+      <button class="btn-small" ${jobsPage<=1?'disabled':''} onclick="jobsPage=1;renderJobs()">« First</button>
+      <button class="btn-small" ${jobsPage<=1?'disabled':''} onclick="jobsPage--;renderJobs()">‹ Prev</button>
+      <span class="hint">Page ${jobsPage} / ${totalPages} • ${list.length} jobs</span>
+      <button class="btn-small" ${jobsPage>=totalPages?'disabled':''} onclick="jobsPage++;renderJobs()">Next ›</button>
+      <button class="btn-small" ${jobsPage>=totalPages?'disabled':''} onclick="jobsPage=${totalPages};renderJobs()">Last »</button>`;
+  }
+
+  function renderApplications(){
+    const role = roleSelect.value;
+    const q = $('#appSearch')?.value?.toLowerCase() || '';
+    const statusFilter = $('#appFilterStatus')?.value || '';
+
+    let list = [];
+    if(role==='Student'){
+      const st = currentStudent();
+      list = db.applications.filter(a=>a.studentId===st.id);
+    } else if(role==='Employer' || role==='Admin' || role==='Placement Officer'){
+      list = db.applications;
+    }
+
+    // filter by status and q
+    list = list.filter(a=>{
+      const s = db.students.find(x=>x.id===a.studentId);
+      const j = db.jobs.find(x=>x.id===a.jobId);
+      const t = `${s?.name} ${s?.branch} ${j?.title} ${j?.company}`.toLowerCase();
+      if(statusFilter && a.status!==statusFilter) return false;
+      if(q && !t.includes(q)) return false;
+      return true;
+    });
+
+    const head = `<table><thead><tr>
+      <th>Student</th><th>Job</th><th>Company</th><th>Applied On</th><th>Status</th>${role!=='Student'?'<th>Update</th>':''}
+    </tr></thead><tbody id="appsRows"></tbody></table>`;
+    $('#appsTableWrap').innerHTML = head;
+
+    const rows = list.map(a=>{
+      const s = db.students.find(x=>x.id===a.studentId);
+      const j = db.jobs.find(x=>x.id===a.jobId);
+      const select = `<select data-app="${a.id}" onchange="updateStatus(event)">
+          ${['Applied','Shortlisted','Rejected','Hired'].map(x=>`<option ${x===a.status?'selected':''}>${x}</option>`).join('')}
+        </select>`;
+      const viewBtn = `<button class="btn-small ghost" onclick="openApp(${a.id})">View</button>`;
+      return `<tr>
+        <td>${s?.name||'—'} <span class="hint">(${s?.branch||''}, CGPA ${s?.cgpa??'-'})</span><div class="note">${s?.email||''} • ${s?.phone||''}</div></td>
+        <td>${j?.title||'—'}</td>
+        <td>${j?.company||'—'}</td>
+        <td>${fmt.date(a.appliedOn)}</td>
+        <td>${fmt.statusBadge(a.status)}</td>
+        ${role!=='Student'?`<td style="white-space:nowrap">${select} ${viewBtn}</td>`:''}
+      </tr>`
+    }).join('');
+    $('#appsRows').innerHTML = rows || `<tr><td colspan="6" class="empty">No applications.</td></tr>`;
+  }
+
+  function renderReports(){
+    // KPIs
+    const apps = db.applications;
+    const hired = apps.filter(a=>a.status==='Hired').length;
+    const shortlisted = apps.filter(a=>a.status==='Shortlisted').length;
+    const rejected = apps.filter(a=>a.status==='Rejected').length;
+    const openJobs = db.jobs.filter(j=>j.lastDate>=todayISO()).length;
+    const students = db.students.length;
+    const companies = db.companies.length;
+    const widgets = [
+      {label:'Students', value: students},
+      {label:'Companies', value: companies},
+      {label:'Open Jobs', value: openJobs},
+      {label:'Applications', value: apps.length},
+      {label:'Shortlisted', value: shortlisted},
+      {label:'Hired', value: hired},
+      {label:'Rejected', value: rejected}
+    ];
+    $('#reportKpis').innerHTML = widgets.map(w=>`<div class="card"><div class="kpi"><div class="value">${w.value}</div><div class="label">${w.label}</div></div></div>`).join('');
+
+    // Tables
+    const byJob = db.jobs.map(j=>{
+      const a = apps.filter(x=>x.jobId===j.id);
+      const h = a.filter(x=>x.status==='Hired').length;
+      const s = a.filter(x=>x.status==='Shortlisted').length;
+      const r = a.filter(x=>x.status==='Rejected').length;
+      return `<tr><td><strong>${j.title}</strong> <span class="hint">@ ${j.company}</span></td><td>${a.length}</td><td>${s}</td><td>${h}</td><td>${r}</td><td>${j.minCgpa??'-'}</td><td>${j.maxBacklogs??'-'}</td><td>${fmt.branches(j.branches)}</td></tr>`
+    }).join('');
+
+    const byStudent = db.students.map(s=>{
+      const a = apps.filter(x=>x.studentId===s.id);
+      const status = a.map(x=>x.status).join(', ')||'—';
+      const offers = a.filter(x=>x.status==='Hired').length;
+      return `<tr><td>${s.name}</td><td>${s.branch}</td><td>${s.cgpa}</td><td>${s.backlogs||0}</td><td>${a.length}</td><td>${offers}</td><td>${status}</td></tr>`
+    }).join('');
+
+    const byCompanyAgg = Object.values(db.jobs.reduce((acc,j)=>{
+      const a = apps.filter(x=>x.jobId===j.id);
+      const ent = acc[j.company] || {company:j.company, openings:0, apps:0, shortlisted:0, hired:0};
+      ent.openings++; ent.apps += a.length; ent.shortlisted += a.filter(x=>x.status==='Shortlisted').length; ent.hired += a.filter(x=>x.status==='Hired').length;
+      acc[j.company]=ent; return acc;
+    }, {})).sort((a,b)=>b.apps-a.apps).map(c=>`
+      <tr><td>${c.company}</td><td>${c.openings}</td><td>${c.apps}</td><td>${c.shortlisted}</td><td>${c.hired}</td></tr>
+    `).join('');
+
+    $('#reportTables').innerHTML = `
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Applications by Job</h3>
+          <table><thead><tr><th>Job</th><th>Total</th><th>Shortlisted</th><th>Hired</th><th>Rejected</th><th>Min CGPA</th><th>Max BL</th><th>Branches</th></tr></thead><tbody>${byJob||'<tr><td colspan=8 class="muted">—</td></tr>'}</tbody></table>
+        </div>
+        <div class="card">
+          <h3>Student Overview</h3>
+          <table><thead><tr><th>Name</th><th>Branch</th><th>CGPA</th><th>BL</th><th>Apps</th><th>Offers</th><th>Status Trail</th></tr></thead><tbody>${byStudent}</tbody></table>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>Company Summary</h3>
+        <table><thead><tr><th>Company</th><th>Openings</th><th>Applications</th><th>Shortlisted</th><th>Hired</th></tr></thead><tbody>${byCompanyAgg}</tbody></table>
+      </div>`;
+  }
+
+  function renderStudents(){
+    const rows = db.students.map(s=>`<tr>
+      <td><strong>${s.name}</strong><div class="note">${s.email} • ${s.phone}</div></td>
+      <td>${s.branch}</td>
+      <td>${s.cgpa}</td>
+      <td>${s.backlogs||0}</td>
+      <td>${s.batch||'—'}</td>
+      <td>${s.resume?`<a class="link" href="${s.resume}" target="_blank">Resume</a>`:'—'}</td>
+      <td>${fmt.skills(s.skills||[])}</td>
+      <td class="right"><button class="warn btn-small" onclick="deleteStudent(${s.id})">Remove</button></td>
+    </tr>`).join('');
+    $('#studentsTableWrap').innerHTML = `<table><thead><tr><th>Name</th><th>Branch</th><th>CGPA</th><th>BL</th><th>Batch</th><th>Resume</th><th>Skills</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan=8 class="muted">No students.</td></tr>'}</tbody></table>`;
+  }
+
+  function renderCompanies(){
+    const rows = db.companies.map(c=>`<tr>
+      <td><strong>${c.name}</strong><div class="note">${c.website||''}</div></td>
+      <td>${c.hq||'—'}</td>
+      <td>${c.hr||'—'}</td>
+      <td>${c.notes||'—'}</td>
+      <td class="right"><button class="warn btn-small" onclick="deleteCompany(${c.id})">Remove</button></td>
+    </tr>`).join('');
+    $('#companiesTableWrap').innerHTML = `<table><thead><tr><th>Company</th><th>HQ</th><th>HR Email</th><th>Notes</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan=5 class="muted">No companies.</td></tr>'}</tbody></table>`;
+  }
+
+  function renderAll(){
+    // student picker
+    studentPicker.innerHTML = db.students.map(s=>`<option value="${s.id}">${s.name} · ${s.branch} · CGPA ${s.cgpa}</option>`).join('');
+
+    renderKPIs();
+    renderDashboardLists();
+    renderJobs();
+    renderApplications();
+    renderReports();
+    renderStudents();
+    renderCompanies();
+  }
+
+  // ----------------------------
+  // Actions
+  // ----------------------------
+  function applyToJob(jobId){
+    const st = currentStudent();
+    if(!st) return alert('No student found');
+    const job = db.jobs.find(j=>j.id===jobId);
+    if(!job) return;
+    if(job.lastDate < todayISO()) return alert('Deadline passed.');
+    const ok = eligible(st, job);
+    if(!ok) return alert('Not eligible (check CGPA/branch/backlogs/deadline).');
+    if(db.applications.some(a=>a.jobId===jobId && a.studentId===st.id)) return alert('Already applied.');
+    const id = ++db.seq.app;
+    db.applications.push({id, jobId, studentId:st.id, status:'Applied', appliedOn: todayISO(), resumeUrl: st.resume||'', coverLetter:''});
+    save();
+    renderAll();
+    alert('Application submitted!');
+  }
+
+  function viewApplicants(jobId){
+    // Switch to Applications tab
+    $$('.tab').forEach(t=>{ if(t.textContent.includes('Applications')){ t.click(); }});
+    // Optionally highlight (simple)
+    const j = db.jobs.find(x=>x.id===jobId);
+    $('#appSearch').value = j?.title || '';
+    renderApplications();
+  }
+
+  function updateStatus(e){
+    const id = Number(e.target.dataset.app);
+    const app = db.applications.find(a=>a.id===id);
+    if(app){ app.status = e.target.value; save(); renderAll(); }
+  }
+
+  function openJobDialog(job){
+    $('#jobDialogTitle').textContent = job? 'Edit Job' : 'Post Job';
+    $('#jobTitle').value = job?.title||'';
+    $('#jobCompany').value = job?.company||'';
+    $('#jobLocation').value = job?.location||'';
+    $('#jobType').value = job?.type||'Full-time';
+    $('#jobSalary').value = job?.salary||'';
+    $('#jobCgpa').value = job?.minCgpa??'';
+    $('#jobMaxBacklogs').value = job?.maxBacklogs??'';
+    $('#jobLastDate').value = job?.lastDate||'';
+    $('#jobBranches').value = (job?.branches||[]).join(',');
+    $('#jobSkills').value = (job?.skills||[]).join(',');
+    $('#jobDesc').value = job?.description||'';
+    $('#jobDialog').showModal();
+
+    $('#saveJobBtn').onclick = (ev)=>{
+      ev.preventDefault();
+      const payload = {
+        title: $('#jobTitle').value.trim(),
+        company: $('#jobCompany').value.trim(),
+        location: $('#jobLocation').value.trim(),
+        type: $('#jobType').value,
+        salary: $('#jobSalary').value.trim(),
+        minCgpa: Number($('#jobCgpa').value||0),
+        maxBacklogs: Number($('#jobMaxBacklogs').value||0),
+        lastDate: $('#jobLastDate').value||'',
+        branches: $('#jobBranches').value.split(',').map(x=>x.trim()).filter(Boolean),
+        skills: $('#jobSkills').value.split(',').map(x=>x.trim()).filter(Boolean),
+        description: $('#jobDesc').value.trim(),
+        postedBy: roleSelect.value
+      };
+      if(!payload.title || !payload.company){ alert('Title and Company are required.'); return; }
+      if(job){ Object.assign(job, payload); }
+      else{ payload.id = ++db.seq.job; db.jobs.unshift(payload); }
+      save();
+      $('#jobDialog').close();
+      renderAll();
+    };
+  }
+
+  function openApp(id){
+    const a = db.applications.find(x=>x.id===id);
+    const s = db.students.find(x=>x.id===a.studentId);
+    const j = db.jobs.find(x=>x.id===a.jobId);
+    $('#appDialogBody').innerHTML = `
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Student</h3>
+          <p><strong>${s.name}</strong> • ${s.branch} • CGPA ${s.cgpa} • BL ${s.backlogs||0}</p>
+          <p class="note">${s.email} • ${s.phone}</p>
+          <p>${fmt.skills(s.skills||[])}</p>
+          <p>${s.resume?`Resume: <a class="link" href="${s.resume}" target="_blank">Open</a>`:'No resume provided'}</p>
+        </div>
+        <div class="card">
+          <h3>Job</h3>
+          <p><strong>${j.title}</strong> <span class="hint">@ ${j.company}</span></p>
+          <p class="note">${j.location} • ${j.type} • ${j.salary||'-'}</p>
+          <p>Req: Min CGPA ${j.minCgpa??'-'} • Max BL ${j.maxBacklogs??'-'} • Branches ${fmt.branches(j.branches)}</p>
+          <p>Skills: ${fmt.skills(j.skills||[])}</p>
+          <p>Deadline: ${fmt.date(j.lastDate)}</p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>Application Details</h3>
+        <p>Status: ${fmt.statusBadge(a.status)} • Applied on ${fmt.date(a.appliedOn)}</p>
+        <p>Cover Letter:</p>
+        <textarea id="cover_${a.id}" rows="4" placeholder="Add cover letter...">${a.coverLetter||''}</textarea>
+        <div class="right"><button class="primary btn-small" onclick="saveCover(${a.id})">Save Cover Letter</button></div>
+      </div>`;
+    appDialog.showModal();
+  }
+
+  function saveCover(id){
+    const a = db.applications.find(x=>x.id===id);
+    const v = $(`#cover_${id}`).value.trim();
+    a.coverLetter = v;
+    save();
+    alert('Saved cover letter.');
+  }
+
+  function addStudent(){
+    const name = $('#stuName').value.trim();
+    const email = $('#stuEmail').value.trim();
+    const phone = $('#stuPhone').value.trim();
+    const branch = $('#stuBranch').value.trim()||'CSE';
+    const cgpa = Number($('#stuCgpa').value||0);
+    const backlogs = Number($('#stuBacklogs').value||0);
+    const batch = Number($('#stuBatch').value||new Date().getFullYear()+1);
+    const resume = $('#stuResume').value.trim();
+    const skills = $('#stuSkills').value.split(',').map(x=>x.trim()).filter(Boolean);
+    if(!name || !email){ alert('Name and Email are required'); return; }
+    const id = ++db.seq.stu;
+    db.students.push({id,name,email,phone,branch,cgpa,backlogs,batch,resume,skills});
+    ['stuName','stuEmail','stuPhone','stuBranch','stuCgpa','stuBacklogs','stuBatch','stuResume','stuSkills'].forEach(id=>$('#'+id).value='');
+    save(); renderAll();
+  }
+
+  function deleteStudent(id){
+    if(!confirm('Remove this student? Applications will be deleted.')) return;
+    db.students = db.students.filter(s=>s.id!==id);
+    db.applications = db.applications.filter(a=>a.studentId!==id);
+    save(); renderAll();
+  }
+
+  function addCompany(){
+    const name = $('#cmpName').value.trim();
+    if(!name){ alert('Company name required'); return; }
+    const id = ++db.seq.cmp;
+    db.companies.push({id,name,website:$('#cmpWebsite').value.trim(),hq:$('#cmpLocation').value.trim(),hr:$('#cmpHr').value.trim(),notes:$('#cmpNote').value.trim()});
+    ['cmpName','cmpWebsite','cmpLocation','cmpHr','cmpNote'].forEach(id=>$('#'+id).value='');
+    save(); renderAll();
+  }
+
+  function deleteCompany(id){
+    if(!confirm('Remove this company?')) return;
+    db.companies = db.companies.filter(c=>c.id!==id);
+    save(); renderAll();
+  }
+
+  function resetAll(){ if(confirm('Reset demo data?')){ db = initialData(); save(); renderAll(); } }
+
+  function exportJSON(){
+    const blob = new Blob([JSON.stringify(db,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'placement-data.json'; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importJSON(file){
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      try{
+        const obj = JSON.parse(ev.target.result);
+        if(!obj || !obj.students || !obj.jobs) throw new Error('Invalid file');
+        db = obj; save(); renderAll(); alert('Import successful.');
+      }catch(e){ alert('Import failed: '+e.message); }
+    };
+    reader.readAsText(file);
+  }
+
+  // ----------------------------
+  // Wire-up
+  // ----------------------------
+  roleSelect.addEventListener('change', setTabsForRole);
+  studentPicker.addEventListener('change', ()=>renderAll());
+  $('#resetBtn').addEventListener('click', resetAll);
+  $('#addStudentBtn').addEventListener('click', addStudent);
+  $('#addCompanyBtn').addEventListener('click', addCompany);
+  $('#exportBtn').addEventListener('click', exportJSON);
+  $('#importBtn').addEventListener('click', ()=>$('#importFile').click());
+  $('#importFile').addEventListener('change', e=> e.target.files[0] && importJSON(e.target.files[0]));
+  $('#aboutLink').addEventListener('click', ()=>aboutDialog.showModal());
+
+  // Filters/events
+  ['jobSearch','filterCompany','filterLocation','filterType'].forEach(id=>$('#'+id).addEventListener('input', ()=>{ jobsPage=1; renderJobs(); }));
+  $('#onlyEligible').addEventListener('change', ()=>{ jobsPage=1; renderJobs(); });
+  $('#onlyOpen').addEventListener('change', ()=>{ jobsPage=1; renderJobs(); });
+  // Applications filters
+  const ensureAppFilters = ()=>{
+    if(!$('#appFilterStatus')) return;
+    $('#appFilterStatus').addEventListener('change', renderApplications);
+    $('#appSearch').addEventListener('input', renderApplications);
+  };
+  const observer = new MutationObserver(ensureAppFilters);
+  observer.observe(document.body, {childList:true, subtree:true});
+
+  // Initial UI
+  setTabsForRole();
+  ensureAppFilters();
+  </script>
+</body>
+</html>
+```
+
